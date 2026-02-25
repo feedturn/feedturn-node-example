@@ -1,0 +1,15 @@
+{
+  "name": "feedturn-node-example",
+  "version": "1.0.0",
+  "description": "Example demonstrating the FeedTurn Node.js SDK in a realistic server-side context.",
+  "type": "module",
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "demo": "node demo.js",
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "@feedturn/sdk-node": "file:../feedsense/packages/sdk-node",
+    "dotenv": "^16.4.5"
+  }
+}
