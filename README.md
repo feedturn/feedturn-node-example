@@ -89,43 +89,47 @@ Step 4 — Dispatch a lifecycle event
   ✓  dispatchEvent() ................... subscription.activated
 ```
 
-### Option B — HTTP server
+### Option B — Web app
 
-A minimal HTTP API you can interact with via curl:
+A real HTML web application with four pages, each demonstrating a different SDK method:
 
 ```bash
 npm start
-# Listening on http://127.0.0.1:4200
+# Open http://127.0.0.1:4200 in your browser
 ```
 
-**Available routes:**
+| Page | Route | SDK method |
+|---|---|---|
+| Shop + feedback form | `/` | `sdk.capture()` |
+| Account / sign-in | `/account` | `sdk.identifyUser()` |
+| Orders / place an order | `/orders` | `sdk.dispatchEvent()` |
+| Crash simulation | `/crash` | `sdk.capture({ type: 'bug' })` |
+
+The **Crash demo** page shows how to wire the SDK into your server error handler so every unhandled exception is automatically captured as a bug report in FeedTurn — including the feedback ID returned in the 500 response.
+
+**JSON API also available** (for curl / automation):
 
 ```bash
 # Health check
 curl http://127.0.0.1:4200/health
 
-# Submit customer feedback → sdk.capture()
-curl -X POST http://127.0.0.1:4200/feedback \
+# Submit feedback → sdk.capture()
+curl -X POST http://127.0.0.1:4200/api/feedback \
   -H 'Content-Type: application/json' \
-  -d '{
-    "title": "Add dark roast filter to shop page",
-    "type": "feature_request",
-    "description": "Would love to filter by roast level.",
-    "metadata": { "page": "/shop", "plan": "premium" }
-  }'
+  -d '{ "title": "Add dark roast filter", "type": "feature_request" }'
 
 # Identify a user → sdk.identifyUser()
-curl -X POST http://127.0.0.1:4200/users/user_bj_8821/identify \
+curl -X POST http://127.0.0.1:4200/api/identify \
   -H 'Content-Type: application/json' \
-  -d '{ "name": "Marie Dupont", "plan": "premium", "country": "FR" }'
+  -d '{ "userId": "user_bj_8821", "traits": { "plan": "premium" } }'
 
-# Dispatch a lifecycle event → sdk.dispatchEvent()
-curl -X POST http://127.0.0.1:4200/events \
+# Place an order → sdk.dispatchEvent()
+curl -X POST http://127.0.0.1:4200/api/order \
   -H 'Content-Type: application/json' \
-  -d '{
-    "event": "subscription.activated",
-    "payload": { "userId": "user_bj_8821", "plan": "premium" }
-  }'
+  -d '{ "event": "order.placed", "payload": { "orderId": "BJ-2892" } }'
+
+# Trigger a crash + auto-capture → sdk.capture({ type: 'bug' })
+curl http://127.0.0.1:4200/api/crash-simulate
 ```
 
 ## SDK reference
